@@ -1,0 +1,8 @@
+**/dist/
+**/.preview/
+**/vendor/
+**/node_modules/
+**/.wrangler/
+.cache/
+artifacts/
+package-lock.json

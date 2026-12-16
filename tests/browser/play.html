@@ -1,0 +1,182 @@
+<!doctype html><meta charset="utf-8" /><title>AirPad · 多场景输入联调</title>
+<style>
+  body {
+    margin: 0;
+    background: #dae1e8;
+    font: 14px system-ui;
+  }
+  pre {
+    white-space: pre-wrap;
+    margin: 6px;
+  }
+  main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  iframe {
+    border: 0;
+    background: white;
+    flex: none;
+  }
+  #board {
+    width: 850px;
+    height: 615px;
+  }
+  #pad {
+    width: 375px;
+    height: 650px;
+  }
+</style>
+<pre id="report">WebRTC · 模拟重力样本</pre>
+<main><iframe id="board" title="大屏"></iframe><iframe id="pad" title="手机"></iframe></main>
+<script type="module">
+  const scene = new URLSearchParams(location.search).get('scene') === 'tilt' ? 'tilt' : 'race'
+  const say = (msg) => (document.querySelector('#report').textContent += ' · ' + msg)
+  const screen = document.querySelector('#board'),
+    pad = document.querySelector('#pad')
+  const control = (id) => pad.contentDocument.getElementById(id)
+  async function wait(check, ms = 14000) {
+    const end = performance.now() + ms
+    while (!check()) {
+      if (performance.now() > end) throw Error('timeout ' + check)
+      await new Promise((resolve) => setTimeout(resolve, 30))
+    }
+  }
+  async function mount(frame, url, setup) {
+    const html = await (await fetch(url)).text()
+    frame.srcdoc = html.replace(
+      '<head>',
+      '<head><base href="' +
+        location.origin +
+        '/"><meta name="controller" content="' +
+        location.origin +
+        '/phone/"><script type="module">' +
+        setup +
+        '<\/script>'
+    )
+  }
+  try {
+    await mount(
+      screen,
+      '/',
+      `
+ import {Host} from '/airpad.js'
+ const create=Host.prototype.createRoom
+ Host.prototype.createRoom=async function(...args){
+  const room=await create.apply(this,args)
+  parent.room=room
+  return room
+ }`
+    )
+    await wait(() => window.room)
+    const before = window.room
+    screen.contentDocument.querySelector('[data-scene="' + scene + '"]').click()
+    await wait(() => window.room !== before)
+    const room = window.room
+    await mount(
+      pad,
+      '/phone/',
+      `
+ import {Controller,SteeringInput,TiltInput} from '/airpad.js'
+ const add=Controller.prototype.addInput,join=Controller.prototype.joinRoom
+ Controller.prototype.joinRoom=function(code){
+  const token=new URLSearchParams(new URL(parent.room.url).hash.slice(1)).get('invite')
+  return join.call(this,code,token)
+ }
+ // Use an injected source so permission UI is not part of this synthetic test.
+ Controller.prototype.addInput=function(key,input){
+  if(input instanceof SteeringInput || input instanceof TiltInput){
+   input.source={start(fn){parent.sample=fn}, stop(){parent.sample=null},async requestPermission(){return true}}
+  }
+  return add.call(this,key,input)
+ }`
+    )
+    await wait(() => control('join') && !control('join').hidden)
+    control('pin').value = room.code
+    control('joinForm').requestSubmit()
+    await wait(() => control('gameController')?.dataset.scene === scene)
+    say(scene + ' 自动切换')
+    const remote = room.getControllers()[0]
+    await wait(() => remote?.connected)
+    const size = (w, h) => {
+      pad.style.width = w + 'px'
+      pad.style.height = h + 'px'
+    }
+    for (const [w, h] of [
+      [375, 667],
+      [390, 844],
+      [320, 568],
+      [667, 375],
+      [844, 390],
+      [568, 280]
+    ]) {
+      size(w, h)
+      for (const id of [
+        'gameCalibrate',
+        'gameTouch',
+        'gamePad',
+        ...(scene === 'race' ? ['gameThrottle', 'gameBrake'] : [])
+      ]) {
+        const r = control(id).getBoundingClientRect()
+        if (r.top < 0 || r.bottom > h + 1 || r.left < 0 || r.right > w + 1 || r.width === 0)
+          throw Error(id + ' clipped ' + w + '×' + h + ' ' + JSON.stringify(r))
+      }
+    }
+    say('横竖屏布局')
+    size(375, 650)
+    const race = scene === 'race'
+    let gravity = race ? { x: -9.8, y: 0, z: 0 } : { x: 0, y: 0, z: -9.8 }
+    setInterval(() => window.sample?.(gravity), 20)
+    control('gameCalibrate').click()
+    await wait(() => control('gameStatus').textContent.includes('校准完成'))
+    const send = (id, type) =>
+      control(id).dispatchEvent(
+        new pad.contentWindow.PointerEvent(type, { pointerId: 3, bubbles: true })
+      )
+    if (race) {
+      gravity = { x: -8.49, y: -4.9, z: 0 }
+      await wait(() => remote.inputs.steering > 0.75)
+      await wait(() => !control('gameThrottle').disabled)
+      send('gameThrottle', 'pointerdown')
+      await wait(() => remote.inputs.throttle === 1 && remote.inputs.brake === 0)
+      send('gameThrottle', 'pointercancel')
+      send('gameBrake', 'pointerdown')
+      await wait(() => remote.inputs.throttle === 0 && remote.inputs.brake === 1)
+      send('gameBrake', 'pointerup')
+      await wait(() => remote.inputs.brake === 0)
+      say('方向盘、油门、刹车')
+    } else {
+      gravity = { x: 3, y: -2, z: -9 }
+      await wait(() => remote.inputs.tilt?.x > 0.45 && remote.inputs.tilt?.y > 0.25)
+      say('双轴倾斜')
+    }
+    control('gameTouch').click()
+    const dial = control('gamePad'),
+      rect = dial.getBoundingClientRect()
+    dial.dispatchEvent(
+      new pad.contentWindow.PointerEvent('pointerdown', {
+        pointerId: 42,
+        clientX: rect.left + 5,
+        clientY: rect.top + rect.height * 0.5
+      })
+    )
+    await wait(() => (race ? remote.inputs.steering < -0.7 : remote.inputs.tilt?.x < -0.7))
+    dial.dispatchEvent(new pad.contentWindow.PointerEvent('pointerup', { pointerId: 42 }))
+    await wait(() => (race ? remote.inputs.steering : remote.inputs.tilt?.x) === 0)
+    say('触摸回中')
+    if (screen.contentDocument.getElementById('stage').hidden) throw Error('no game stage')
+    const canvas = screen.contentDocument.getElementById('gameCanvas')
+    await wait(() => canvas.width >= 800)
+    control('gameTouch').click()
+    if (race) {
+      size(812, 375)
+      screen.style.width = '812px'
+      screen.style.height = '540px'
+    }
+    say('PASS')
+  } catch (e) {
+    say('FAIL ' + e.message)
+  }
+</script>

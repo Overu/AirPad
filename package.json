@@ -1,0 +1,40 @@
+{
+  "name": "airpad",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "services/*"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "npm": ">=10"
+  },
+  "packageManager": "npm@10.9.8",
+  "scripts": {
+    "build": "npm run build:sdk && npm run build:playground",
+    "build:sdk": "npm run build -w @airpad/sdk",
+    "build:playground": "npm run build -w @airpad/playground",
+    "dev": "npm run build && npm run dev -w @airpad/signaling",
+    "lan": "npm run build && node scripts/lan.mjs",
+    "dev:browser": "npm run build:sdk && node scripts/build-playground.mjs --preview && npm run preview -w @airpad/signaling",
+    "lint": "oxlint --deny-warnings packages/sdk/src apps/playground/src services/signaling/src scripts tests packages/sdk/test services/signaling/test apps/playground/test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck -w @airpad/sdk",
+    "test": "npm run build && npm run test:built",
+    "test:built": "node --test",
+    "check:worker": "npm run build && npm run check -w @airpad/signaling",
+    "pack:sdk": "node scripts/pack.mjs",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check -w @airpad/signaling && npm run pack:sdk"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "oxlint": "1.35.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "wrangler": "4.173.1"
+  }
+}

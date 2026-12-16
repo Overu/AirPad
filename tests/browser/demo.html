@@ -1,0 +1,188 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>AirPad · 按钮与回执验证</title>
+<style>
+  body {
+    margin: 0;
+    font: 14px system-ui;
+    background: #dde2ea;
+  }
+  pre {
+    white-space: pre-wrap;
+    margin: 8px 12px;
+  }
+  main {
+    display: flex;
+    gap: 8px;
+  }
+  iframe {
+    background: white;
+    border: 0;
+  }
+  #phone,
+  #other {
+    flex: none;
+    width: 375px;
+    height: 667px;
+  }
+  #screen {
+    flex: 1;
+    height: 667px;
+  }
+</style>
+<pre id="log">模拟传感器 · 实际 Demo 页面与 WebRTC</pre>
+<main><iframe id="phone" title="手机"></iframe><iframe id="screen" title="大屏"></iframe></main>
+<script type="module">
+  const phone = document.querySelector('#phone'),
+    screen = document.querySelector('#screen')
+  const say = (text) => (document.querySelector('#log').textContent += '  ' + text)
+  async function until(check, timeout = 15000) {
+    const end = performance.now() + timeout
+    while (!check()) {
+      if (performance.now() > end) throw Error('timeout ' + check)
+      await new Promise((r) => setTimeout(r, 40))
+    }
+  }
+  async function mount(frame, url, setup) {
+    const html = await (await fetch(url)).text()
+    frame.srcdoc = html.replace(
+      '<head>',
+      '<head><base href="' +
+        location.origin +
+        '/"><meta name="controller" content="' +
+        location.origin +
+        '/phone/"><script type="module">' +
+        setup +
+        '<\/script>'
+    )
+  }
+  try {
+    await mount(
+      screen,
+      '/',
+      `
+    import {Host} from '/airpad.js'
+    const create = Host.prototype.createRoom
+    Host.prototype.createRoom = async function (...args) {
+      const room = await create.apply(this,args)
+      parent.fixtureRoom=room
+      return room
+    }`
+    )
+    await until(() => window.fixtureRoom)
+    const phoneSetup = `
+    import {Controller, SensorTracker} from '/airpad.js'
+    const join = Controller.prototype.joinRoom
+    Controller.prototype.joinRoom = function (code) {
+      const invite = new URLSearchParams(new URL(parent.fixtureRoom.url).hash.slice(1)).get('invite')
+      return join.call(this,code,invite)
+    }
+    SensorTracker.prototype.calibrate = async function () {
+      this.motion.orientationTime=performance.now()
+      this.sample={...this.state,active:true,x:.63,y:.41,n:this.state.n+1}
+      this.callbacks.send()
+      return true
+    }
+
+    `
+    await mount(phone, '/phone/', phoneSetup)
+    const mobile = (id) => phone.contentDocument.getElementById(id)
+    const board = (id) => screen.contentDocument.getElementById(id)
+    await until(() => mobile('join') && !mobile('join').hidden)
+    mobile('pin').value = window.fixtureRoom.code
+    mobile('joinForm').requestSubmit()
+    await until(() => !mobile('calibrate').disabled)
+    say('已连接')
+    if (!mobile('action').disabled) throw Error('untracked click')
+    mobile('calibrate').click()
+    await until(() => !mobile('action').disabled)
+    mobile('action').click()
+    await until(() => mobile('actionStatus').textContent.includes('大屏已确认'))
+    const id = window.fixtureRoom.getControllers()[0].id.slice(0, 4)
+    const ripple = board('ripples').firstChild
+    if (
+      !ripple ||
+      ripple.style.left !== '63%' ||
+      ripple.style.top !== '41%' ||
+      !board('commandLog').textContent.includes(id)
+    )
+      throw Error('wrong snapshot or identity')
+    say('波纹位置与设备编号正确')
+    mobile('action').click()
+    mobile('action').click()
+    await until(
+      () =>
+        mobile('actionStatus').textContent.includes('#3') && board('commandLog').childElementCount === 3
+    )
+    say('连续点击通过')
+    for (const [w, h] of [
+      [375, 667],
+      [667, 375],
+      [390, 844],
+      [320, 568]
+    ]) {
+      phone.style.width = w + 'px'
+      phone.style.height = h + 'px'
+      const a = mobile('calibrate').getBoundingClientRect(),
+        b = mobile('action').getBoundingClientRect()
+      if (a.bottom > b.top || b.bottom > h || b.right > w || b.left < 0)
+        throw Error('buttons overlap or clip ' + w + '×' + h)
+    }
+    phone.style.width = '375px'
+    phone.style.height = '667px'
+    const flash = screen.contentDocument.querySelector('#meter .flashDevice')
+    if (!flash || flash.disabled || board('roomActions').hidden) throw Error('missing stage controls')
+    flash.click()
+    await until(() => !mobile('hostNotice').hidden && mobile('hostNotice').textContent.includes(id))
+    say('单机闪屏')
+    board('countdownAll').click()
+    for (const n of ['3', '2', '1']) await until(() => mobile('hostNotice').textContent === n, 2600)
+    await until(() => mobile('hostNotice').hidden, 2000)
+    say('倒计时')
+    for (const ready of [false, true]) {
+      board('prepareAll').click()
+      await until(() => !mobile('preparePrompt').hidden)
+      if (!board('prepareAll').disabled) throw Error('can start twice')
+      mobile(ready ? 'prepareYes' : 'prepareNo').click()
+      await until(
+        () =>
+          mobile('preparePrompt').hidden &&
+          !board('prepareAll').disabled &&
+          board('prepareStatus').textContent.includes(ready ? '已准备 1/1' : '已准备 0/1')
+      )
+      if (!ready && !board('prepareStatus').textContent.includes('暂未准备'))
+        throw Error('negative reply')
+    }
+    say('就绪确认')
+    const other = document.createElement('iframe')
+    other.id = 'other'
+    other.title = '第二台手机'
+    phone.after(other)
+    await mount(other, '/phone/', phoneSetup)
+    const guest = (id) => other.contentDocument.getElementById(id)
+    await until(() => guest('join') && !guest('join').hidden)
+    guest('pin').value = window.fixtureRoom.code
+    guest('joinForm').requestSubmit()
+    await until(() => mobile('peerCount').textContent === '1' && guest('peerCount').textContent === '1')
+    mobile('peersToggle').click()
+    const peerButton = (cls) => mobile('peersList').querySelector('.' + cls)
+    peerButton('peerWave').click()
+    await until(() => !guest('peerToast').hidden && guest('peerToast').textContent.includes(id))
+    say('同房招呼')
+    peerButton('peerFlash').click()
+    await until(() => !guest('hostNotice').hidden && guest('hostNotice').textContent.includes(id))
+    for (const accept of [false, true]) {
+      peerButton('peerInvite').click()
+      await until(() => !guest('peerInvite').hidden && guest('peerInviteText').textContent.includes(id))
+      guest(accept ? 'peerAccept' : 'peerDecline').click()
+      await until(() => mobile('peerStatus').textContent.includes(accept ? '已接受' : '已拒绝'))
+    }
+    say('邀请回执')
+    mobile('peersBroadcast').click()
+    await until(() => mobile('peerStatus').textContent.includes('1 台设备'))
+    say('广播')
+    say('PASS')
+  } catch (err) {
+    say('FAIL ' + err.message)
+  }
+</script>

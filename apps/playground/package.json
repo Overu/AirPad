@@ -1,0 +1,14 @@
+{
+  "name": "@airpad/playground",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "version": "0.9.0",
+  "dependencies": {
+    "@airpad/sdk": "0.9.0"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-playground.mjs",
+    "test": "node --test"
+  }
+}

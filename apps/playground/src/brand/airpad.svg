@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314 100" role="img" aria-label="AirPad">
+  <g fill="#f03437" transform="translate(0 9) scale(.82)">
+    <path d="M4 78 47 13C55 1 71 2 76 14L102 78C108 93 87 101 81 87L58 35 23 88C15 100-4 92 4 78Z"/>
+    <circle cx="54" cy="75" r="12.5"/>
+  </g>
+  <g fill="none" stroke="#1b1e24" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M98 43V79M120 79V57C120 48 126 42 136 42"/>
+    <path d="M155 79V23H172C198 23 198 60 172 60H155"/>
+    <circle cx="227" cy="60.5" r="18.5"/>
+    <path d="M245.5 60.5V79"/>
+    <circle cx="285" cy="60.5" r="18.5"/>
+    <path d="M303.5 22V60.5"/>
+  </g>
+  <circle cx="98" cy="22" r="8" fill="#1b1e24"/>
+</svg>

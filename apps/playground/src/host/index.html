@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>AirPad</title>
+    <link rel="icon" href="/brand/airpad-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main id="manager" class="multi">
+      <header>
+        <img class="brand" src="/brand/airpad.svg" alt="AirPad" width="107" height="34" />
+        <button class="tool" id="newRoom">＋ 新建房间</button>
+      </header>
+      <div class="layout">
+        <aside class="rooms">
+          <h2>互动场景</h2>
+          <nav id="scenes" aria-label="切换场景">
+            <button data-scene="pointer">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="8" />
+                <circle cx="12" cy="12" r="2" />
+                <path d="M12 1v5m0 12v5M1 12h5m12 0h5" /></svg
+              >体感指针
+            </button>
+            <button data-scene="race">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="3" />
+                <path d="M3 9l6 2m6 0 6-2m-9 6v7" /></svg
+              >多人赛车
+            </button>
+            <button data-scene="tilt">
+              <svg viewBox="0 0 24 24">
+                <circle cx="9" cy="9" r="6" />
+                <path d="M3 22l18-9M16 3l5 4-4 4" /></svg
+              >重力滚球
+            </button>
+          </nav>
+          <h2>我的房间</h2>
+          <div id="roomList"></div>
+        </aside>
+        <section class="roomDetail">
+          <div class="detailHead">
+            <div>
+              <h1 id="roomTitle">正在创建房间</h1>
+              <p id="roomInfo"></p>
+            </div>
+            <button id="enter" class="primary" disabled>进入互动画布</button>
+          </div>
+          <div id="sceneTip"></div>
+          <div class="pairPanel" id="pairPanel">
+            <canvas id="qr" aria-label="手机连接二维码"></canvas>
+            <div>
+              <div class="eyebrow">房间配对码</div>
+              <h2 id="code">—</h2>
+              <p>
+                用 iPhone 相机扫码，或在<a id="phoneLink" href="/phone/" target="_blank" rel="noreferrer"
+                  >手机上</a
+                >输入配对码。
+              </p>
+              <div class="actions">
+                <button id="copy" class="tool">复制配对链接</button
+                ><button id="lock" class="tool">暂停加入</button>
+              </div>
+              <input id="manual" aria-label="配对链接" readonly hidden />
+            </div>
+          </div>
+          <div id="deviceSection">
+            <div class="deviceHead">
+              <h2>已连接的设备</h2>
+              <span id="count"></span>
+            </div>
+            <div id="devices" class="devices"></div>
+            <p id="empty">等待手机连接，可以用同一二维码邀请多台设备。</p>
+          </div>
+          <button id="closeRoom" class="danger">关闭此房间</button>
+          <p id="error" role="status"></p>
+        </section>
+      </div>
+    </main>
+    <dialog id="roomPicker">
+      <form method="dialog">
+        <div>
+          <h2>新建房间</h2>
+          <button value="" aria-label="取消">×</button>
+        </div>
+        <p>手机加入后会自动打开对应的控制器</p>
+        <button value="pointer">体感指针 <small>转动手机，移动指针</small></button>
+        <button value="race">多人赛车 <small>横握手机，转动方向盘</small></button>
+        <button value="tilt">重力滚球 <small>倾斜手机，引导小球到终点</small></button>
+      </form>
+    </dialog>
+    <main id="stage" hidden>
+      <canvas id="gameCanvas" hidden></canvas>
+      <div id="gameGuide" hidden></div>
+      <div id="pointers"></div>
+      <div id="ripples"></div>
+      <div id="commandLog" aria-live="polite"></div>
+      <div id="aim">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="11" />
+          <circle cx="16" cy="16" r="2" fill="currentColor" />
+          <path d="M16 1v7m0 16v7M1 16h7m16 0h7" />
+        </svg>
+        <p id="aimHint">手机顶部对准屏幕中心，轻点红色按钮</p>
+      </div>
+      <div id="stageBar">
+        <button id="back" class="tool">← 房间管理</button><span id="stageTitle"></span
+        ><button id="restart" class="tool" hidden>重新开始</button
+        ><button id="toggleMeter" class="tool">隐藏监控</button
+        ><button id="toggleFull" class="tool">全屏</button>
+      </div>
+      <aside id="meter">
+        <div class="meterHead">
+          <strong>设备监控</strong><button id="hideMeter" aria-label="隐藏监控">×</button>
+        </div>
+        <div id="metrics"></div>
+      </aside>
+    </main>
+    <div id="roomActions" hidden>
+      <span id="actionNotice" role="status"></span>
+      <span id="prepareStatus" role="status"></span>
+      <button id="countdownAll" class="tool">房间倒计时</button
+      ><button id="prepareAll" class="tool">全员就绪</button>
+    </div>
+    <script type="module" src="/screen.js"></script>
+  </body>
+</html>

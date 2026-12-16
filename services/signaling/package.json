@@ -1,0 +1,13 @@
+{
+  "name": "@airpad/signaling",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "version": "0.9.0",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "preview": "wrangler dev --local --assets ../../apps/playground/.preview",
+    "check": "wrangler deploy --dry-run",
+    "test": "node --test"
+  }
+}

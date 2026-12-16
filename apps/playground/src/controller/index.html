@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <title>AirPad</title>
+    <link rel="icon" href="/brand/airpad-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/controller.css" />
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="target" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="11" />
+          <path d="M16 1v7m0 16v7M1 16h7m16 0h7" />
+          <circle cx="16" cy="16" r="2" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></symbol>
+        <symbol id="copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="13" rx="2" />
+          <path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1" />
+        </symbol>
+      </defs>
+    </svg>
+    <main id="join" hidden>
+      <form id="joinForm">
+        <img class="brand" src="/brand/airpad.svg" alt="AirPad" width="107" height="34" />
+        <h1>连接大屏</h1>
+        <label for="pin">输入大屏上的六位配对码</label>
+        <input
+          id="pin"
+          type="text"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          placeholder="000000"
+          required
+        />
+        <button type="submit">连接</button>
+        <p>也可以直接用相机扫描大屏二维码</p>
+      </form>
+    </main>
+    <main id="remote" hidden>
+      <div class="deviceHeader">
+        <div class="connection" id="mobileStatus" role="status">正在连接大屏</div>
+        <button id="peersToggle" disabled aria-controls="peersPanel" aria-expanded="false">
+          其他设备 <span id="peerCount">0</span>
+        </button>
+      </div>
+      <div class="modes" role="group" aria-label="指针模式">
+        <button id="modeA" aria-pressed="true">A　姿态</button
+        ><button id="modeB" aria-pressed="false">B　姿态 + 位移</button>
+      </div>
+      <div class="feel" role="group" aria-label="手感">
+        <button id="fast" aria-pressed="true">极速</button
+        ><button id="balanced" aria-pressed="false">均衡</button
+        ><button id="predict" aria-pressed="false">预测</button>
+      </div>
+      <div class="pressArea">
+        <button id="calibrate" aria-label="校准到屏幕中心" disabled>
+          <svg><use href="#target" /></svg><span>校准</span>
+        </button>
+      </div>
+      <div class="actionArea">
+        <button id="action" disabled>点击屏幕</button>
+        <p id="actionStatus" role="status">校准后可发送点击</p>
+      </div>
+      <section id="tips" role="status">
+        <h2 id="prompt">对准屏幕中心</h2>
+        <p id="hint">充电口朝向自己，轻点红色按钮校准</p>
+        <p id="detail">极速 · 直接跟随手机朝向</p>
+      </section>
+      <div id="peersShade" hidden></div>
+      <div id="peerToast" role="status" hidden></div>
+      <section id="peersPanel" hidden aria-label="其他设备">
+        <header><strong>其他设备</strong><button id="peersClose" aria-label="关闭">✕</button></header>
+        <div id="peersList"></div>
+        <button id="peersBroadcast">向其他设备打招呼 👋</button>
+        <p id="peerStatus" role="status"></p>
+      </section>
+      <div id="peerInvite" hidden role="dialog" aria-label="互动邀请">
+        <strong id="peerInviteText"></strong>
+        <div><button id="peerAccept">接受</button><button id="peerDecline">拒绝</button></div>
+      </div>
+      <div id="hostNotice" role="status" hidden></div>
+      <div id="preparePrompt" hidden role="dialog" aria-label="大屏邀请你准备">
+        <strong>大屏邀请你准备</strong>
+        <div><button id="prepareYes">已准备</button><button id="prepareNo">暂未准备</button></div>
+      </div>
+      <button id="retry" hidden>重新连接</button><button id="leave">退出房间</button>
+    </main>
+    <noscript>请开启 JavaScript 后重试。</noscript>
+    <script type="module" src="/phone.js"></script>
+  </body>
+</html>

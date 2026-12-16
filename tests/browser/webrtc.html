@@ -1,0 +1,329 @@
+<!doctype html><meta charset="utf-8" /><title>AirPad · WebRTC integration</title>
+<h1>AirPad · WebRTC integration</h1>
+<pre id="log"></pre>
+<script type="module">
+  import { AirPad, ServerlessSignaling, Host, Controller, WebRTCTransport } from '/airpad.js'
+  const log = (text) => (document.getElementById('log').textContent += text + '\n')
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  const verify = (ok, message) => {
+    if (!ok) throw Error(message)
+    log('✓ ' + message)
+  }
+  class Trace extends RTCPeerConnection {
+    constructor(config) {
+      super(config)
+      const label = 'peer ' + ++Trace.n
+      this.onicecandidateerror = (event) => log(label + ' ICE error ' + event.errorCode)
+      this.oniceconnectionstatechange = () => log(label + ' ' + this.iceConnectionState)
+      this.addEventListener('icecandidate', (e) =>
+        log(
+          label +
+            ' candidate ' +
+            (e.candidate
+              ? e.candidate.type +
+                ' ' +
+                e.candidate.protocol +
+                ' ' +
+                (e.candidate.address.endsWith('.local') ? 'mDNS' : 'IP')
+              : 'done')
+        )
+      )
+    }
+    async addIceCandidate(candidate) {
+      await super.addIceCandidate(candidate)
+      log('Candidate received')
+    }
+  }
+  Trace.n = 0
+  globalThis.RTCPeerConnection = Trace
+  const iceServers = document.querySelector('meta[name=stun]')
+    ? [{ urls: document.querySelector('meta[name=stun]').content }]
+    : undefined
+  const calls = []
+  const request = globalThis.fetch
+  globalThis.fetch = (...args) => {
+    calls.push(args[1]?.method)
+    return request(...args)
+  }
+  async function run(manual) {
+    let approved = 0,
+      sample,
+      moves = 0
+    const screen = new AirPad({
+      iceServers,
+      pairingUI: false,
+      ...(manual ? { signaling: new ServerlessSignaling({ confirmJoin: () => ++approved === 1 }) } : {})
+    })
+    const state = { n: 0, active: false, mode: 'A', profile: 'fast', x: 0.5, y: 0.5, reset: 0 }
+    const phone = new AirPad({ iceServers, role: 'phone', state: () => state })
+    screen.on('move', (p) => {
+      sample = p
+      moves++
+    })
+    const room = new Promise((resolve) => screen.on('pairing', resolve))
+    const connected = screen.connect()
+    try {
+      const info = await Promise.race([room, connected])
+      const params = Object.fromEntries(new URLSearchParams(new URL(info.url).hash.slice(1)))
+      log(manual ? 'Manual code' : 'QR invite')
+      await Promise.all([connected, phone.connect(manual ? { code: info.code } : params)])
+      verify(
+        approved === Number(manual) && screen.route === 'WebRTC' && phone.connected,
+        'Both data channels open, correct approval path'
+      )
+      Object.assign(state, {
+        n: 1,
+        active: true,
+        mode: 'B',
+        profile: 'predict',
+        x: 0.7,
+        y: 0.4,
+        reset: 1
+      })
+      phone.send()
+      await wait(1250)
+      verify(
+        sample?.x === 0.7 && sample?.mode === 'B' && sample.profile === 'predict',
+        'Controller frame delivered'
+      )
+      verify(screen.rtt !== null && phone.rtt !== null, 'Bidirectional RTT')
+      const count = calls.length
+      await wait(1100)
+      verify(
+        calls.length === count && calls.at(-1) === 'DELETE',
+        'Signaling deleted, no HTTP after connection'
+      )
+      verify(moves === 1, 'No duplicated movement on heartbeats')
+    } finally {
+      screen.disconnect()
+      phone.disconnect()
+    }
+  }
+  async function until(condition) {
+    const end = performance.now() + 13000
+    while (!condition()) {
+      if (performance.now() > end) throw Error('Timed out ' + condition)
+      await wait(80)
+    }
+  }
+  async function groupTest() {
+    log('Multi-room integration')
+    const links = new Map()
+    const host = new Host({
+      iceServers,
+      confirmJoin: () => true,
+      transportFactory: ({ controllerId }) => {
+        const transport = new WebRTCTransport({ iceServers })
+        links.set(controllerId, transport)
+        return transport
+      }
+    })
+    const phones = [
+      new Controller({ iceServers }),
+      new Controller({ iceServers }),
+      new Controller({ iceServers })
+    ]
+    const [a, b, c] = phones
+    const invite = (room) => new URLSearchParams(new URL(room.url).hash.slice(1)).get('invite')
+    try {
+      const [first, second] = await Promise.all([
+        host.createRoom({
+          relay: { enabled: true, discovery: true, authorize: ({ name }) => name.startsWith('peer.') }
+        }),
+        host.createRoom()
+      ])
+      const errors = []
+      for (const r of [first, second]) r.on('error', (err) => errors.push(err.message))
+      await Promise.all([
+        a.joinRoom(first.code, invite(first)),
+        b.joinRoom(first.code, invite(first)),
+        c.joinRoom(second.code)
+      ])
+      await until(() => phones.every((p) => p.rtt !== null))
+      verify(
+        links.size === 3 && first.getControllers().length === 2 && second.getControllers().length === 1,
+        '2 rooms, 3 live WebRTC controllers'
+      )
+      const globalEvents = [],
+        localEvents = [],
+        deviceEvents = []
+      host.on('command', (e) => globalEvents.push(e))
+      first.on('command', (e) => localEvents.push(e))
+      first.getController(a.id).on('command', (e) => deviceEvents.push(e))
+      first.handle('click', (e) => ({ controllerId: e.controllerId, x: e.payload.pointer.x }))
+      second.handle('click', (e) => ({ controllerId: e.controllerId, other: true }))
+      verify(
+        phones.every((p) => p.reliable) && first.getControllers().every((p) => p.reliable),
+        'Reliable channels open alongside realtime'
+      )
+      const press = (p, x) => p.request('click', { pointer: { x, y: 0.4, frame: 11 } })
+      const results = await Promise.all([press(a, 0.31), press(b, 0.74), press(c, 0.09)])
+      verify(
+        results.every((r, i) => r.controllerId === phones[i].id) &&
+          results[0].x === 0.31 &&
+          results[1].x === 0.74 &&
+          results[2].other,
+        'Click snapshots, identity and per-room replies'
+      )
+      verify(a.command('confirm') && b.setInputState({ held: true }), 'Button and held state sent')
+      await until(() => globalEvents.length === 4 && first.getController(b.id).inputState.held === true)
+      verify(
+        localEvents.length === 3 && deviceEvents.length === 2 && deviceEvents[1].name === 'confirm',
+        'Host, room and controller routing'
+      )
+      b.setInputState({})
+      await until(() => !first.getController(b.id).inputState.held)
+      const inbound = new Map(phones.map((p) => [p, []]))
+      for (const p of phones) {
+        p.on('command', (e) => inbound.get(p).push(e))
+        p.handle('status', (e) => ({ device: p.id, room: p.roomId, source: e.source }))
+      }
+      const ra = first.getController(a.id)
+      verify(
+        phones.every((p) => p.canReceiveCommands) && ra.canReceiveCommands,
+        'Reverse command support negotiated'
+      )
+      verify(
+        ra.command('flash') &&
+          first.broadcastCommand('countdown', {}, { targets: [b.id, b.id, c.id] }) === 1,
+        'Unicast and selective broadcast submitted'
+      )
+      verify(
+        first.broadcastCommand('room') === 2 && host.broadcastCommand('global') === 3,
+        'Room and host target counts'
+      )
+      const [up, down, allStatus] = await Promise.all([
+        press(b, 0.22),
+        ra.request('status'),
+        host.broadcastRequest('status')
+      ])
+      verify(
+        up.x === 0.22 &&
+          down.device === a.id &&
+          down.source === 'host' &&
+          allStatus.total === 3 &&
+          allStatus.results.every(
+            (r) => r.ok && r.data.device === r.controllerId && r.data.room === r.roomId
+          ),
+        'Concurrent two-way replies, per-device and global results'
+      )
+      const commands = (p) =>
+        inbound
+          .get(p)
+          .filter((e) => !e.request)
+          .map((e) => e.name)
+          .join(',')
+      verify(
+        commands(a) === 'flash,room,global' &&
+          commands(b) === 'countdown,room,global' &&
+          commands(c) === 'global',
+        'Correct recipients and command order across rooms'
+      )
+      a.handle('prepare', () => ({ ready: true }))
+      b.handle(
+        'prepare',
+        (_, signal) => new Promise((resolve) => (signal.onabort = () => resolve(false)))
+      )
+      const updates = []
+      const result = await first.broadcastRequest('prepare', null, {
+        timeoutMs: 600,
+        onResult: (r) => updates.push(r)
+      })
+      verify(
+        result.total === 2 &&
+          result.succeeded === 1 &&
+          result.failed === 1 &&
+          updates[0].data.ready &&
+          updates[1].error === 'TIMEOUT',
+        'Progress and partial success when one phone times out'
+      )
+      const connectionCount = Trace.n
+      await until(() => a.getPeers().length === 1 && b.getPeers().length === 1)
+      verify(
+        a.getPeers()[0].id === b.id && b.getPeers()[0].id === a.id && !c.getPeers().length,
+        'Room-only discovery, excluding self'
+      )
+      b.handle('peer.invite', (e) => ({
+        sender: e.senderId,
+        target: e.targetId,
+        accepted: e.relayed && e.source === 'controller'
+      }))
+      const reply = await a.requestTo(b.id, 'peer.invite')
+      verify(
+        reply.sender === a.id && reply.target === b.id && reply.accepted,
+        'Relayed request identity and result'
+      )
+      const deny = async (task) => {
+        try {
+          await task
+          return false
+        } catch {
+          return true
+        }
+      }
+      verify(
+        (await deny(a.commandTo(c.id, 'peer.wave'))) &&
+          (await deny(a.commandTo(b.id, 'game.prepare'))) &&
+          (await deny(a.commandTo(a.id, 'peer.wave'))),
+        'Other room, host-only command and self blocked'
+      )
+      verify(
+        (await a.commandTo(b.id, 'peer.flash')) && (await a.broadcastCommand('peer.wave')) === 1,
+        'Relay unicast and broadcast'
+      )
+      await until(() => inbound.get(b).filter((e) => e.relayed).length === 3)
+      verify(
+        !inbound.get(a).some((e) => e.relayed) &&
+          !inbound.get(c).some((e) => e.relayed) &&
+          Trace.n === connectionCount,
+        'No echo, cross-room leak or extra PeerConnection'
+      )
+      b.setMode('B')
+      b.setProfile('predict')
+      await until(() => first.getController(b.id)?.state?.profile === 'predict')
+      verify(
+        first.getController(a.id).state.mode === 'A' && first.getController(b.id).state.mode === 'B',
+        'Independent mode and feel'
+      )
+      const received = []
+      for (const phone of phones) phone.on('message', (v) => received.push(phone.id))
+      first.broadcast({ type: 'hello' })
+      await until(() => received.length === 2)
+      verify(!received.includes(c.id), 'No cross-room broadcasts')
+      const id = a.id,
+        old = links.get(id)
+      await first.setLocked(true)
+      old.disconnect()
+      await until(() => links.get(id) !== old && a.connected && first.getController(id)?.connected)
+      verify(a.id === id, 'Reconnect with original ID while locked')
+      verify(
+        a.reliable && (await press(a, 0.52)).x === 0.52 && deviceEvents.length === 3,
+        'Fresh channel and preserved subscription after reconnect'
+      )
+      verify((await ra.request('status')).device === id, 'Controller request handler survives reconnect')
+      await until(() => a.getPeers()[0]?.connected && b.getPeers()[0]?.connected)
+      verify(
+        (await a.requestTo(b.id, 'peer.invite')).sender === id,
+        'Rediscovery and relayed reply after reconnect'
+      )
+      const removed = b.id
+      await first.removeController(removed)
+      await until(() => !b.id && a.getPeers().length === 0)
+      verify(!first.getController(removed) && a.connected, 'Single device removed')
+      await first.close()
+      verify(c.connected && host.getRooms().length === 1, 'Other room continues operating')
+      verify(!errors.length, 'No session errors ' + errors.join(','))
+    } finally {
+      await Promise.allSettled(phones.map((p) => p.leave()))
+      await host.close()
+    }
+  }
+  try {
+    await run(false)
+    await run(true)
+    await groupTest()
+    log('PASS')
+  } catch (error) {
+    log('FAIL ' + error.stack)
+  }
+</script>

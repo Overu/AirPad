@@ -1,0 +1,31 @@
+{
+  "name": "@airpad/sdk",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "version": "0.9.0",
+  "description": "Browser SDK for multiplayer motion and touch controllers with pluggable signaling and transport",
+  "sideEffects": [
+    "./dist/airpad.global.js"
+  ],
+  "main": "./dist/airpad.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/airpad.js"
+    },
+    "./global": "./dist/airpad.global.js"
+  },
+  "files": [
+    "dist",
+    "NOTICE.md",
+    "vendor/LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-sdk.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test"
+  }
+}
