@@ -245,7 +245,7 @@ test('pluggable signaling: simultaneous close cannot orphan an in-flight creatio
   assert.equal(left, 1)
 })
 
-test('existing single-use rooms accept the new phone controller signaling path', async (t) => {
+test('existing single-use rooms accept the new Controller signaling path', async (t) => {
   network(t)
   const { ServerlessSignaling } = await import('@airpad/sdk')
   const owner = new ServerlessSignaling({ endpoint })
@@ -412,7 +412,7 @@ test('latest input state is isolated, repeated heartbeats coalesce and loss rele
   assert.equal(a[0].controllerId, phone.id)
 })
 
-test('a delayed click past its screen-clock deadline never reaches the handler or observers', async (t) => {
+test('a delayed click past the deadline on the Host clock never reaches the handler or observers', async (t) => {
   const { phone, room, wire } = await reliablePair(t)
   let calls = 0
   room.on('command', () => calls++)

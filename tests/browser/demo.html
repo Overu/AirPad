@@ -31,7 +31,7 @@
   }
 </style>
 <pre id="log">模拟传感器 · 实际 Demo 页面与 WebRTC</pre>
-<main><iframe id="phone" title="手机"></iframe><iframe id="screen" title="大屏"></iframe></main>
+<main><iframe id="phone" title="Controller"></iframe><iframe id="screen" title="Host"></iframe></main>
 <script type="module">
   const phone = document.querySelector('#phone'),
     screen = document.querySelector('#screen')
@@ -97,7 +97,7 @@
     mobile('calibrate').click()
     await until(() => !mobile('action').disabled)
     mobile('action').click()
-    await until(() => mobile('actionStatus').textContent.includes('大屏已确认'))
+    await until(() => mobile('actionStatus').textContent.includes('Host 已确认'))
     const id = window.fixtureRoom.getControllers()[0].id.slice(0, 4)
     const ripple = board('ripples').firstChild
     if (
@@ -156,7 +156,7 @@
     say('就绪确认')
     const other = document.createElement('iframe')
     other.id = 'other'
-    other.title = '第二台手机'
+    other.title = '第二个 Controller'
     phone.after(other)
     await mount(other, '/phone/', phoneSetup)
     const guest = (id) => other.contentDocument.getElementById(id)

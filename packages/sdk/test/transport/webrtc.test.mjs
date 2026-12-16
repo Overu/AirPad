@@ -150,7 +150,7 @@ test('closing pending reliable channel rejects and cleans up', async (t) => {
   assert.equal(transport.reliable, false)
 })
 
-test('screen negotiates renamed capabilities and accepts the named channels', async (t) => {
+test('Host negotiates renamed capabilities and accepts the named channels', async (t) => {
   const original = globalThis.RTCPeerConnection
   globalThis.RTCPeerConnection = Peer
   t.after(() => {

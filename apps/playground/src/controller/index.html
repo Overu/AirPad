@@ -35,8 +35,8 @@
     <main id="join" hidden>
       <form id="joinForm">
         <img class="brand" src="/brand/airpad.svg" alt="AirPad" width="107" height="34" />
-        <h1>连接大屏</h1>
-        <label for="pin">输入大屏上的六位配对码</label>
+        <h1>连接 Host</h1>
+        <label for="pin">输入 Host 显示的六位配对码</label>
         <input
           id="pin"
           type="text"
@@ -48,12 +48,12 @@
           required
         />
         <button type="submit">连接</button>
-        <p>也可以直接用相机扫描大屏二维码</p>
+        <p>也可以直接用相机扫描 Host 上的二维码</p>
       </form>
     </main>
     <main id="remote" hidden>
       <div class="deviceHeader">
-        <div class="connection" id="mobileStatus" role="status">正在连接大屏</div>
+        <div class="connection" id="mobileStatus" role="status">正在连接 Host</div>
         <button id="peersToggle" disabled aria-controls="peersPanel" aria-expanded="false">
           其他设备 <span id="peerCount">0</span>
         </button>
@@ -94,8 +94,8 @@
         <div><button id="peerAccept">接受</button><button id="peerDecline">拒绝</button></div>
       </div>
       <div id="hostNotice" role="status" hidden></div>
-      <div id="preparePrompt" hidden role="dialog" aria-label="大屏邀请你准备">
-        <strong>大屏邀请你准备</strong>
+      <div id="preparePrompt" hidden role="dialog" aria-label="Host 邀请你确认是否准备就绪">
+        <strong>Host 邀请你确认是否准备就绪</strong>
         <div><button id="prepareYes">已准备</button><button id="prepareNo">暂未准备</button></div>
       </div>
       <button id="retry" hidden>重新连接</button><button id="leave">退出房间</button>

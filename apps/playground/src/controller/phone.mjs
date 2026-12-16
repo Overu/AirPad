@@ -247,22 +247,22 @@ function remote(code, invite) {
     if (enabled === !action.disabled) return
     action.disabled = !enabled
     latest++
-    showReceipt(enabled ? '轻点后查看大屏上的波纹' : '校准后可发送点击')
+    showReceipt(enabled ? '轻点后在 Host 上查看波纹' : '校准后可发送点击')
   }
   action.onclick = async () => {
     const pointer = controller.pointer
     if (!pointer || !controller.reliable) return
     const click = ++latest
-    showReceipt('等待大屏确认…')
+    showReceipt('等待 Host 确认…')
     try {
       const result = await controller.request('click', { pointer }, { timeoutMs: 2500 })
-      if (latest === click) showReceipt('大屏已确认 · 点击 #' + result.sequence, 'ok')
+      if (latest === click) showReceipt('Host 已确认 · 点击 #' + result.sequence, 'ok')
     } catch (error) {
       if (latest !== click) return
       const text = ['BUSY', 'UNAVAILABLE'].includes(error.code)
         ? '指令未提交，请检查连接'
         : error.code === 'UNHANDLED'
-          ? '大屏未启用点击功能'
+          ? 'Host 未启用点击功能'
           : '未收到确认，点击可能已执行'
       showReceipt(text, 'error')
     }
@@ -287,7 +287,7 @@ function remote(code, invite) {
     el('retry').hidden = false
     el('leave').hidden = true
     report('mobileStatus', message, 'bad')
-    say('重新连接大屏', '在大屏获取配对码，再扫码或输入六位数字')
+    say('重新连接 Host', '扫描 Host 上的二维码，或输入六位配对码')
   }
   controller.on('status', ({ title, hint }) => {
     refreshAction()
@@ -365,7 +365,7 @@ function remote(code, invite) {
     }
   }
   describe()
-  if (!invite) say('等待大屏确认', '请在大屏上允许本次连接')
+  if (!invite) say('等待 Host 确认', '请在 Host 上允许本次连接')
   controller.joinRoom(code, invite).catch((error) => failed(explain(error)))
 }
 start()

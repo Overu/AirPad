@@ -5,6 +5,7 @@
 ## 命名与品牌资产
 
 - 产品名称写作 **AirPad**。界面、文档和无障碍文本统一使用此拼写。完整标志使用 [airpad.svg](apps/playground/src/brand/airpad.svg)，图标已充当首字母 A。页眉只显示标志，不附加副标题或版本号。仅需图标时使用 [airpad-icon.svg](apps/playground/src/brand/airpad-icon.svg)。
+- 交互角色统一称为 Host（主机端）和 Controller（控制端）。描述扫码、握持和校准等具体操作时，可直接使用手机、电脑、屏幕等设备名称。
 - npm 包使用 `@airpad/` 作用域。文件名和资源路径使用小写及连字符，例如 `airpad-icon.svg`。浏览器约定的文件名保留，例如 `apple-touch-icon.png`。
 - SDK 类和类型使用 `AirPad`、`AirPadOptions`，浏览器全局对象使用 `AirPadSDK`。环境变量使用 `AIRPAD_` 前缀，WebRTC 协商字段使用 `airpad` 前缀和小驼峰命名，通道名使用 `airpad-` 前缀。
 

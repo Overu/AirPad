@@ -37,7 +37,7 @@ export function showPairing(room: Pairing, cancel: () => void) {
   room.drawQR(canvas)
   canvas.style.cssText = 'width:min(65vw,256px);display:block;margin:auto'
   const title = document.createElement('strong')
-  title.textContent = '用手机扫码连接'
+  title.textContent = '用手机扫码连接 Host'
   const code = document.createElement('p')
   code.textContent = '配对码 ' + room.code
   const button = document.createElement('button')

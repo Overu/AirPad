@@ -34,7 +34,8 @@ export class ServerlessSignaling implements SignalingProvider {
     this.endpoint = (options.endpoint ?? __AIRPAD_ENDPOINT__).replace(/\/+$/, '')
     this.confirmJoin =
       options.confirmJoin ??
-      ((code) => globalThis.confirm?.('有手机输入了配对码 ' + code + '。允许它控制此屏幕吗？') ?? false)
+      ((code) =>
+        globalThis.confirm?.('有设备输入了配对码 ' + code + '。允许该设备连接到此 Host 吗？') ?? false)
   }
   private request(path: string, method: string, session: Session, data?: unknown) {
     return requestJSON(this.endpoint + '/rooms', path, method, session, data)

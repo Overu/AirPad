@@ -112,7 +112,7 @@ export class ServerlessRooms implements GroupSignalingProvider {
       result = await requestJSON(root, '/join', 'POST', session, { code, invite })
     } catch (error) {
       if (!(error instanceof SignalingError && error.message === 'single_room')) throw error
-      // Single-device screens use a single-use room handshake.
+      // Single-device hosts use a single-use room handshake.
       const single = new ServerlessSignaling({ endpoint: this.endpoint })
       await single.joinRoom(code, invite)
       return {

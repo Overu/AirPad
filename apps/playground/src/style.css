@@ -906,7 +906,7 @@ h2 {
 }
 #metrics:empty:after {
   display: block;
-  content: '等待手机加入';
+  content: '等待 Controller 加入';
   font-size: 14px;
   color: var(--sub);
   margin-top: 10px;

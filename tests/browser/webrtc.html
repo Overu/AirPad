@@ -235,7 +235,7 @@
           result.failed === 1 &&
           updates[0].data.ready &&
           updates[1].error === 'TIMEOUT',
-        'Progress and partial success when one phone times out'
+        'Progress and partial success when one Controller times out'
       )
       const connectionCount = Trace.n
       await until(() => a.getPeers().length === 1 && b.getPeers().length === 1)

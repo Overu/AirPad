@@ -30,7 +30,7 @@
   }
 </style>
 <pre id="report">WebRTC · 模拟重力样本</pre>
-<main><iframe id="board" title="大屏"></iframe><iframe id="pad" title="手机"></iframe></main>
+<main><iframe id="board" title="Host"></iframe><iframe id="pad" title="Controller"></iframe></main>
 <script type="module">
   const scene = new URLSearchParams(location.search).get('scene') === 'tilt' ? 'tilt' : 'race'
   const say = (msg) => (document.querySelector('#report').textContent += ' · ' + msg)

@@ -109,7 +109,7 @@ function select(room) {
     ? room.locked
       ? '已暂停新设备加入'
       : '正在接受设备加入'
-    : '创建房间后邀请手机加入'
+    : '创建房间后邀请 Controller 加入'
   el('stageTitle').textContent = exists ? label(room) : ''
   if (!exists) return
   el('code').textContent = room.code.slice(0, 3) + ' ' + room.code.slice(3)
@@ -241,7 +241,7 @@ function updateActions() {
   el('countdownAll').disabled = !enabled
   el('prepareAll').disabled = !enabled || !!run?.pending
   el('prepareAll').textContent = run?.pending ? '等待确认…' : '全员就绪'
-  let summary = enabled ? '' : '请更新手机页面以接收指令'
+  let summary = enabled ? '' : '请更新 Controller 页面以接收指令'
   if (run) {
     const replies = [...run.values.values()]
     const count = (value) => replies.filter((x) => x === value).length
@@ -263,13 +263,13 @@ function update() {
   el('qr').classList.toggle('dim', current.locked)
   el('copy').disabled = current.locked
   el('empty').textContent = current.locked
-    ? '已暂停加入。恢复后，手机可再次使用本房间的二维码。'
-    : '等待手机连接，多台设备可以扫描同一个二维码。'
+    ? '已暂停加入。恢复后，Controller 可再次扫码加入本房间。'
+    : '等待 Controller 连接，多台设备可以扫描同一个二维码。'
   const controllers = current.getControllers(),
     ids = new Set(controllers.map((c) => c.id))
   el('aimHint').textContent = controllers.length
     ? '手机顶部对准这里，轻点红色按钮'
-    : '请先在房间管理中邀请手机加入'
+    : '请先在房间管理中邀请 Controller 加入'
   el('count').textContent = controllers.length + ' / ' + current.maxControllers
   el('empty').hidden = controllers.length > 0
   for (const [id, v] of views)

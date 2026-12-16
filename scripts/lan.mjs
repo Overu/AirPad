@@ -62,7 +62,7 @@ const port = (value, fallback) => {
 }
 const phonePort = port(process.env.AIRPAD_PHONE_PORT, 8444)
 const hostPort = port(process.env.AIRPAD_HOST_PORT, 4177)
-if (phonePort === hostPort) throw Error('Use separate host and phone ports')
+if (phonePort === hostPort) throw Error('Use separate ports for Host and Controller')
 const phone = 'https://' + ip + ':' + phonePort,
   desktop = 'http://' + ip + ':' + hostPort
 const env = { ROOMS: createMemoryNamespace() }
@@ -168,5 +168,5 @@ function handler(origin) {
     }
   }
 }
-https(tls, handler(phone)).listen(phonePort, ip, () => console.log('iPhone 控制器 ' + phone + '/phone/'))
-http(handler(desktop)).listen(hostPort, ip, () => console.log('大屏 ' + desktop + '/'))
+https(tls, handler(phone)).listen(phonePort, ip, () => console.log('Controller ' + phone + '/phone/'))
+http(handler(desktop)).listen(hostPort, ip, () => console.log('Host ' + desktop + '/'))

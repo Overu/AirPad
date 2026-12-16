@@ -39,7 +39,7 @@ class PC {
 }
 globalThis.RTCPeerConnection = PC
 const tick = () => new Promise((r) => setTimeout(r, 0))
-test('phone sends offer, opens unordered channel, drops on congestion and cleans up', async () => {
+test('Controller sends offer, opens unordered channel, drops on congestion and cleans up', async () => {
   let callback
   const sent = []
   const signaling = {
@@ -72,7 +72,7 @@ test('phone sends offer, opens unordered channel, drops on congestion and cleans
   assert.equal(pc.closed, true)
   assert.equal(callback, null)
 })
-test('screen waits without timeout until offer and abort cleans up', async () => {
+test('Host waits without timeout until offer and abort cleans up', async () => {
   let cb
   const signal = new AbortController()
   const t = new WebRTCTransport({ timeoutMs: 5 })
