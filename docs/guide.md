@@ -6,7 +6,7 @@
 
 ## 局域网体验
 
-使用 Node.js 22.19+ 和 OpenSSL 3，在 Mac 上双击「启动局域网.command」，或在项目根目录依次运行 `npm ci` 和 `npm run lan`。可用 `npm run lan -- en0` 指定网卡名，默认 en0。
+使用 Node.js 22.19+ 和 OpenSSL 3，在项目根目录依次运行 `npm ci` 和 `npm run lan`。可用 `npm run lan -- en0` 指定网卡名，默认 en0。
 
 1. 电脑和手机连接同一 Wi-Fi，打开终端显示的 4177 端口大屏地址。默认进入体感指针，地址后可加 `?scene=race` 或 `?scene=tilt`。左侧场景按钮会切换到已有房间，缺少时自动创建。右上角可再建同场景房间。
 2. 用 iPhone 相机扫码，在 Safari 打开。也可以打开终端显示的 8444 端口 HTTPS 手机控制器地址，输入六位配对码。这时大屏会显示申请设备的短编号，请核对后确认。

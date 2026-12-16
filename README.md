@@ -23,7 +23,7 @@ npm run lan
 
 第一台设备连接后会自动进入场景，点击「房间管理」可继续邀请其他设备。两个游戏都支持触摸操控。手机端使用临时自签名 HTTPS 证书，Safari 可能限制传感器访问。正式环境应使用受信任的 HTTPS。退出预览按 Control+C。
 
-默认大屏和手机端口分别为 4177 和 8444。已有实例运行时，可用 `AIRPAD_HOST_PORT=4178 AIRPAD_PHONE_PORT=8445 npm run lan`。多网卡机器可指定 `npm run lan -- en0`。macOS 也可双击「启动局域网.command」。
+默认大屏和手机端口分别为 4177 和 8444。已有实例运行时，可用 `AIRPAD_HOST_PORT=4178 AIRPAD_PHONE_PORT=8445 npm run lan`。多网卡机器可指定 `npm run lan -- en0`。
 
 ## 代码布局
 
