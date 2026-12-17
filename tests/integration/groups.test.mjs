@@ -1029,3 +1029,37 @@ test('three sampled controllers keep independent origins, deadlines and room iso
   assert.ok(racing.every((e) => e.roomId === race.id && e.controllerId !== c.id))
   assert.ok(rolling.every((e) => e.roomId === ball.id && e.controllerId === c.id))
 })
+
+test('Xbox plugin streams through the SDK and stale inputs return to neutral', async (t) => {
+  const { GamepadInput, neutral, readGamepad } = await import('@airpad/gamepad')
+  const { VirtualGamepads } = await import('@airpad/virtual-gamepad')
+  network(t)
+  const { factory, all } = wires()
+  const options = { endpoint, transportFactory: factory }
+  const host = new Host(options)
+  const phone = new Controller({ ...options, inputHz: 60 })
+  const input = new GamepadInput()
+  phone.addInput('gamepad', input)
+  t.after(async () => {
+    await phone.leave()
+    await host.close()
+  })
+  const room = await host.createRoom({ inputTimeoutMs: 200, maxControllers: 4 })
+  const reports = []
+  const output = new VirtualGamepads(async (pads) => reports.push(pads), assert.fail)
+  room.on('input', ({ controllerId, state }) => output.update(controllerId, readGamepad(state)))
+  await phone.joinRoom(room.code, invite(room))
+  const id = phone.id
+  await until(() => readGamepad(room.getController(id)?.inputs ?? {}))
+  assert.equal(reports.length, 0)
+  output.enable(id)
+  input.setButton('south', true)
+  input.setStick('right', 0.6, -0.3)
+  input.setTrigger('left', 0.75)
+  await until(() => reports.at(-1)?.[0].buttons === 4096)
+  assert.deepEqual(reports.at(-1), [{ ...neutral, id, buttons: 4096, rx: 0.6, ry: -0.3, lt: 0.75 }])
+  const wire = all.find((w) => w.role === 'phone')
+  wire.send = () => false
+  await until(() => reports.at(-1)[0].buttons === 0)
+  assert.deepEqual(reports.at(-1), [{ ...neutral, id }])
+})

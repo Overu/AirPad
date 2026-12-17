@@ -39,3 +39,19 @@ test('production assets exclude browser fixtures and the two UIs import the pack
     ['index.html']
   )
 })
+
+test('Xbox Host and Controller ship as separate pages alongside the original playground', () => {
+  for (const [path, app] of [
+    ['host', 'host'],
+    ['gamepad', 'controller']
+  ]) {
+    const html = read(path + '/index.html')
+    for (const name of ['app.js', 'style.css']) {
+      assert.ok(html.includes('./' + name))
+      assert.equal(read(path + '/' + name), read('../../' + app + '/dist/' + name))
+    }
+    assert.ok(html.includes('/brand/airpad.svg'))
+  }
+  assert.ok(!read('gamepad/app.js').includes('sync_gamepads'))
+  assert.ok(read('host/app.js').includes('sync_gamepads'))
+})

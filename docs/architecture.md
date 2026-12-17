@@ -35,10 +35,24 @@ flowchart LR
 
 输入插件通过 Controller.addInput 注册。正常采样会刷新该设备的有效期，心跳不会重放控制值。超时或断开连接会清空非空输入快照。游戏应把缺失字段按中性值处理。传感器在用户点击时请求权限。
 
+## 手柄与系统输出
+
+```mermaid
+flowchart LR
+  UI["Controller 触控布局"] --> GP["GamepadInput"]
+  GP --> C["SDK Controller"]
+  C <-->|WebRTC| H["SDK Host"]
+  H --> M["输入监视器"]
+  H -->|逐台授权| V["virtual-gamepad"]
+  V -->|本地 Tauri IPC| X["Windows 虚拟 Xbox 360 设备"]
+```
+
+手柄状态和按键位置由 `packages/gamepad` 统一定义。浏览器 Host 只预览，桌面 Host 将已授权的输入交给原生适配器。新布局可以复用同一状态，不需要修改信令服务。详见 [Xbox 虚拟手柄](gamepad.md)。
+
 ## 部署边界
 
 - `packages/sdk/dist` 包含客户端脚本与声明，安装包无运行时 npm 依赖。
-- `apps/playground/dist` 包含两端页面、样式、脚本和 SDK 副本。两端共享同一份公开 ESM 模块。浏览器联调页仅写入 `apps/playground/.preview`。
+- `apps/playground/dist` 包含两端页面、样式、脚本和 SDK 副本。原有演示两端共享同一份公开 ESM 模块。`/host/` 和 `/gamepad/` 分别来自独立构建的 Host 与 Controller。浏览器联调页仅写入 `apps/playground/.preview`。
 - `services/signaling/src/worker.mjs` 实现信令 HTTP 入口和 Room Durable Object。Wrangler 配置保留 ROOMS 绑定和 v1 迁移。默认 Worker 名称已改为 airpad-signaling，沿用既有部署时需先核对名称和对应命名空间。
 - `scripts/lan.mjs` 提供同一份 Worker 逻辑的本地内存运行环境。它使用局域网地址和临时证书，进程退出后房间数据丢失。
 

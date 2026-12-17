@@ -2,6 +2,7 @@
 
 ## 0.9.0（未发布）
 
+- 增加 Xbox 触控手柄、浏览器输入预览和 Windows 虚拟 Xbox 360 输出，详见[使用指南](docs/gamepad.md)。
 - 文档、演示页面和局域网预览统一使用 Host（主机端）和 Controller（控制端）称呼两端。
 - 品牌统一为 AirPad，标志中的红色图标兼作首字母 A。浏览器和手机主屏使用独立图标。
 - **不兼容变更**。单设备类及类型统一为 `AirPad` 和 `AirPadOptions`，仅保留 `AirPadSDK` 全局入口和 `AIRPAD_` 构建变量。WebRTC 协商字段和通道名已更新，需[同步升级两端](README.md#升级到-airpad-090)。

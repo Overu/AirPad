@@ -18,13 +18,15 @@
     "./global": "./dist/airpad.global.js"
   },
   "files": [
-    "dist",
+    "dist/airpad.js",
+    "dist/airpad.global.js",
+    "dist/types",
     "NOTICE.md",
     "vendor/LICENSE"
   ],
   "scripts": {
     "build": "node ../../scripts/build-sdk.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc -b --stopBuildOnErrors",
     "prepack": "npm run build",
     "test": "npm run build && node --test"
   }

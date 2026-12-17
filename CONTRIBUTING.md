@@ -16,6 +16,12 @@
 - 变更依赖时从根目录用 npm 的 `-w` 指定工作区，提交同一份根锁文件。不要提交生成物、密钥、开发证书和本地状态。
 - 运行 `npm run format` 自动整理格式，使用 `npm run lint` 和 `npm run typecheck` 检查代码。vendor 目录保留第三方原貌。
 
+## TypeScript 工作区
+
+- 根目录的 `tsconfig.json` 只列出项目引用，`tsconfig.base.json` 保存通用编译选项。每个 TypeScript 工作区用自己的 `tsconfig.json` 声明源码范围和直接依赖，新增工作区时同步更新根项目引用。
+- 库继承 `packages/tsconfig.base.json`，按 NodeNext 规则解析包并生成声明。应用继承 `apps/tsconfig.base.json`，使用 Bundler 解析，由 esbuild 生成浏览器代码。跨包导入通过 npm workspaces 和包的 `exports` 解析，不用 `paths` 指向其他包的源码。
+- `npm run typecheck` 按引用顺序增量检查所有项目，并生成所需的库产物。单独检查一个工作区可用 `npm run typecheck -w @airpad/host`，它会先构建所依赖的 TypeScript 项目。
+
 ## 测试层次
 
 1. 单包测试按工作区存放在 test 目录，可运行 `npm test -w @airpad/sdk`、`npm test -w @airpad/playground` 或 `npm test -w @airpad/signaling`。

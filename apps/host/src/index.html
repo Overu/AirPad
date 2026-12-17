@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>AirPad Host</title>
+    <link rel="icon" href="/brand/airpad-icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <img src="/brand/airpad.svg" alt="AirPad" width="115" /><span id="mode">手柄监视器</span>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <small>HOST &nbsp; / &nbsp; XBOX 360</small>
+          <h1>无线手柄</h1>
+        </div>
+        <button id="stop" disabled>停止全部输出</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <form id="setup" hidden>
+        <label for="endpoint">信令地址</label>
+        <p>在本机运行 npm run lan 后使用终端中的桌面 Host 信令地址，或填入已部署的 HTTPS 站点。</p>
+        <div>
+          <input id="endpoint" type="url" required placeholder="https://airpad.example.com" /><button
+            class="primary"
+          >
+            创建房间
+          </button>
+        </div>
+      </form>
+      <section id="room" hidden>
+        <aside>
+          <h2>连接 Controller</h2>
+          <canvas id="qr" aria-label="Controller 配对二维码"></canvas>
+          <strong id="code"></strong>
+          <p>用手机扫码，或打开控制端输入配对码。</p>
+          <button id="copy">复制配对链接</button>
+          <button id="renew">关闭并重建房间</button>
+        </aside>
+        <article>
+          <div class="row">
+            <h2>已配对设备</h2>
+            <span id="count">0 / 4</span>
+          </div>
+          <div id="devices"></div>
+          <div id="empty">
+            <svg
+              viewBox="0 0 200 120"
+              width="150"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M65 24 Q36 13 26 49 L14 91 Q12 113 33 105 L60 83 L140 83 L167 105 Q188 113 186 91 L174 49 Q164 13 135 24 Z"
+              />
+              <path d="M43 52h28m-14-14v28M93 62h14" />
+              <circle cx="132" cy="53" r="2" />
+              <circle cx="154" cy="53" r="2" />
+              <circle cx="143" cy="42" r="2" />
+              <circle cx="143" cy="64" r="2" />
+            </svg>
+            <h3>等待手柄连接</h3>
+            <p>连接后可在这里检查按键、摇杆和扳机。</p>
+          </div>
+        </article>
+      </section>
+      <p id="error" role="alert"></p>
+    </main>
+    <template id="device"
+      ><section class="card">
+        <div class="row">
+          <b></b><span class="status"></span><button class="toggle">启用 Xbox 输出</button
+          ><button class="remove">移除</button>
+        </div>
+        <div class="buttons"></div>
+        <div class="axes"></div></section
+    ></template>
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

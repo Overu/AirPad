@@ -43,3 +43,9 @@ if (preview) {
     copyFileSync(join(root, '../../tests/browser', page), join(out, page))
   }
 }
+// The independent apps share this origin with the existing signaling worker.
+for (const [app, path] of [
+  ['host', 'host'],
+  ['controller', 'gamepad']
+])
+  cpSync(join(root, '..', app, 'dist'), join(out, path), { recursive: true })

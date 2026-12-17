@@ -6,3 +6,5 @@
 .cache/
 artifacts/
 package-lock.json
+**/target/
+apps/host/src-tauri/gen/

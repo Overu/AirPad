@@ -1,0 +1,14 @@
+{
+  "name": "@airpad/controller",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@airpad/sdk": "0.9.0",
+    "@airpad/gamepad": "0.1.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -b --stopBuildOnErrors"
+  }
+}

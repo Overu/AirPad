@@ -4,6 +4,10 @@ AirPad 让手机浏览器成为应用的无线控制器。Host（主机端）运
 
 [SDK 接入指南](docs/guide.md) · [架构与数据流](docs/architecture.md) · [开发与测试](CONTRIBUTING.md) · [变更记录](CHANGELOG.md)
 
+## Xbox 虚拟手柄
+
+运行下方局域网预览后，电脑打开终端显示的「Xbox 输入预览」地址（`/host/`），手机扫码进入 `/gamepad/`。浏览器可预览输入。控制现有 PC 游戏需要 Windows 桌面 Host 和 ViGEmBus 驱动，详见 [Xbox 手柄接入与验证](docs/gamepad.md)。
+
 ## 在 iPhone 上体验
 
 使用 Node.js 22.19 以上版本、npm 10 以上版本和 OpenSSL 3。在仓库根目录运行以下命令。
@@ -29,24 +33,29 @@ Host 默认使用端口 4177，Controller 默认使用端口 8444。已有实例
 
 本仓库采用 npm workspaces，依赖版本统一记录在根目录的 package-lock.json 中。
 
-| 目录                                     | 职责                                                           |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| [packages/sdk](packages/sdk)             | `@airpad/sdk` 浏览器 SDK，输出 ESM、全局脚本和 TypeScript 声明 |
-| [apps/playground](apps/playground)       | Host 和 Controller 示例页面及游戏，只依赖 SDK 公开接口         |
-| [services/signaling](services/signaling) | Cloudflare Worker、Durable Objects 与内存信令实现              |
-| [scripts](scripts)                       | 构建、局域网预览、STUN 和独立安装验证                          |
-| [tests](tests)                           | 跨模块集成测试、浏览器联调和安装包消费测试                     |
+| 目录                                                 | 职责                                                           |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| [packages/sdk](packages/sdk)                         | `@airpad/sdk` 浏览器 SDK，输出 ESM、全局脚本和 TypeScript 声明 |
+| [packages/gamepad](packages/gamepad)                 | 通用手柄状态、输入插件与校验                                   |
+| [packages/virtual-gamepad](packages/virtual-gamepad) | Xbox 映射和 Windows 原生设备输出                               |
+| [apps/controller](apps/controller)                   | 手机控制端，首个布局为 Xbox                                    |
+| [apps/host](apps/host)                               | 浏览器输入监视器和 Tauri 桌面 Host                             |
+| [apps/playground](apps/playground)                   | Host 和 Controller 示例页面及游戏，只依赖 SDK 公开接口         |
+| [services/signaling](services/signaling)             | Cloudflare Worker、Durable Objects 与内存信令实现              |
+| [scripts](scripts)                                   | 构建、局域网预览、STUN 和独立安装验证                          |
+| [tests](tests)                                       | 跨模块集成测试、浏览器联调和安装包消费测试                     |
 
 ## 常用命令
 
-| 命令                  | 用途                                                   |
-| --------------------- | ------------------------------------------------------ |
-| `npm run build`       | 构建 SDK 和演示页面                                    |
-| `npm run dev`         | 本地运行 Worker 与正式页面                             |
-| `npm run dev:browser` | 运行独立浏览器测试预览，路径见开发指南                 |
-| `npm test`            | 构建后运行全部 Node 测试                               |
-| `npm run verify`      | 格式、静态检查、类型、测试、Worker 预检及 SDK 安装验证 |
-| `npm run pack:sdk`    | 构建并验证 `artifacts/airpad-sdk-0.9.0.tgz`            |
+| 命令                    | 用途                                                   |
+| ----------------------- | ------------------------------------------------------ |
+| `npm run build`         | 构建 SDK 和演示页面                                    |
+| `npm run build:desktop` | 构建 Tauri 桌面 Host，需要原生开发环境                 |
+| `npm run dev`           | 本地运行 Worker 与正式页面                             |
+| `npm run dev:browser`   | 运行独立浏览器测试预览，路径见开发指南                 |
+| `npm test`              | 构建后运行全部 Node 测试                               |
+| `npm run verify`        | 格式、静态检查、类型、测试、Worker 预检及 SDK 安装验证 |
+| `npm run pack:sdk`      | 构建并验证 `artifacts/airpad-sdk-0.9.0.tgz`            |
 
 ## 升级到 AirPad 0.9.0
 

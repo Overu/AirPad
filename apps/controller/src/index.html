@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101822" />
+    <meta name="referrer" content="no-referrer" />
+    <title>AirPad · Xbox 手柄</title>
+    <link rel="icon" href="/brand/airpad-icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <img class="brand" src="/brand/airpad.svg" alt="AirPad" />
+      <button id="settings" class="settings" aria-label="打开设置">⚙</button>
+    </header>
+    <main>
+      <section id="join" class="join">
+        <div class="eyebrow">WIRELESS CONTROLLER</div>
+        <h1>连接你的游戏</h1>
+        <p>在 Host 上创建房间，扫描二维码或输入配对码。</p>
+        <form id="joinForm">
+          <label for="code">六位配对码</label
+          ><input
+            id="code"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            autocomplete="one-time-code"
+            placeholder="000000"
+            required
+          /><button type="submit" class="primary">连接 Host <span>→</span></button>
+        </form>
+        <p id="joinStatus" role="status"></p>
+        <button id="cancelJoin" type="button" class="cancel" hidden>取消连接</button>
+      </section>
+      <section id="pad" hidden>
+        <div class="padhead">
+          <div>
+            <div class="eyebrow">XBOX LAYOUT</div>
+            <h1>无线控制器</h1>
+          </div>
+          <div class="connection">
+            <i></i><span id="status">连接中</span> <span id="deviceId"></span>
+          </div>
+        </div>
+        <div class="shoulders">
+          <button data-trigger="left">
+            LT <small>左扳机</small><span class="trigger-value" aria-hidden="true"></span></button
+          ><button data-button="leftShoulder">LB</button><button data-button="rightShoulder">RB</button
+          ><button data-trigger="right">
+            RT <small>右扳机</small><span class="trigger-value" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="controls">
+          <div class="side left">
+            <div class="stick" data-stick="left" aria-label="左摇杆"><div class="knob"></div></div>
+            <div class="dpad">
+              <button data-button="up" aria-label="方向键上">▲</button
+              ><button data-button="left" aria-label="方向键左">◀</button
+              ><button data-button="right" aria-label="方向键右">▶</button
+              ><button data-button="down" aria-label="方向键下">▼</button>
+            </div>
+          </div>
+          <div class="center">
+            <button data-button="select" aria-label="View">▣</button>
+            <img class="mark" src="/brand/airpad-icon.svg" alt="" />
+            <button data-button="start" aria-label="Menu">☰</button>
+          </div>
+          <div class="side right">
+            <div class="face">
+              <button data-button="north" class="y">Y</button
+              ><button data-button="west" class="x">X</button
+              ><button data-button="east" class="b">B</button
+              ><button data-button="south" class="a">A</button>
+            </div>
+            <div class="stick" data-stick="right" aria-label="右摇杆"><div class="knob"></div></div>
+          </div>
+        </div>
+        <div class="stickclick">
+          <button data-button="leftStick">按下左摇杆 · LS</button
+          ><button data-button="rightStick">按下右摇杆 · RS</button>
+        </div>
+        <p class="foot">多点触控已开启 <span>·</span> 扳机按住后向下滑动调节力度</p>
+      </section>
+    </main>
+    <dialog id="dialog">
+      <form method="dialog">
+        <div class="dialoghead">
+          <div>
+            <div class="eyebrow">PREFERENCES</div>
+            <h2>设置</h2>
+          </div>
+          <button aria-label="关闭设置">✕</button>
+        </div>
+        <label class="setting"
+          >摇杆死区
+          <select id="deadzone">
+            <option value="0.08">小</option>
+            <option value="0.15" selected>标准</option>
+            <option value="0.25">大</option>
+          </select></label
+        >
+        <p>小幅移动将被忽略，帮助摇杆回中。</p>
+        <button type="button" id="leave" class="disconnect">断开连接</button>
+      </form>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

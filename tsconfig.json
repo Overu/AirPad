@@ -1,0 +1,20 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/sdk"
+    },
+    {
+      "path": "./packages/gamepad"
+    },
+    {
+      "path": "./packages/virtual-gamepad"
+    },
+    {
+      "path": "./apps/controller"
+    },
+    {
+      "path": "./apps/host"
+    }
+  ]
+}

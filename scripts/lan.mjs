@@ -66,6 +66,9 @@ if (phonePort === hostPort) throw Error('Use separate ports for Host and Control
 const phone = 'https://' + ip + ':' + phonePort,
   desktop = 'http://' + ip + ':' + hostPort
 const env = { ROOMS: createMemoryNamespace() }
+// The bundled Windows WebView needs a trusted signaling path independent of the phone's test certificate.
+const local = 'http://127.0.0.1:' + hostPort
+const webview = 'http://tauri.localhost'
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -84,6 +87,11 @@ const assets = new Map([
     (name) => ['/' + name, name]
   )
 ])
+for (const path of ['host', 'gamepad']) {
+  for (const file of ['index.html', 'style.css', 'app.js']) {
+    assets.set('/' + path + '/' + (file === 'index.html' ? '' : file), path + '/' + file)
+  }
+}
 const files = fileURLToPath(new URL('../apps/playground/dist', import.meta.url))
 const netmask = Object.values(networkInterfaces())
   .flat()
@@ -120,6 +128,19 @@ function handler(origin) {
         return fail(403)
       const url = new URL(req.url, origin)
       if (url.origin !== origin) return fail(403)
+      if (origin === local) {
+        if (req.headers.origin !== webview) return fail(403)
+        if (url.pathname === '/gamepad-config' && req.method === 'GET') {
+          res.writeHead(200, {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': webview,
+            'Cache-Control': 'no-store'
+          })
+          res.end(JSON.stringify({ controller: phone, stun: stunURL }))
+          return
+        }
+        if (!url.pathname.startsWith('/rooms/')) return fail(404)
+      }
       if (url.pathname.startsWith('/rooms')) {
         let size = 0
         const chunks = []
@@ -135,7 +156,7 @@ function handler(origin) {
             headers,
             body: chunks.length ? Buffer.concat(chunks) : undefined
           }),
-          env
+          origin === local ? { ...env, CORS_ORIGINS: webview } : env
         )
         res.writeHead(response.status, Object.fromEntries(response.headers))
         res.end(Buffer.from(await response.arrayBuffer()))
@@ -169,4 +190,12 @@ function handler(origin) {
   }
 }
 https(tls, handler(phone)).listen(phonePort, ip, () => console.log('Controller ' + phone + '/phone/'))
-http(handler(desktop)).listen(hostPort, ip, () => console.log('Host ' + desktop + '/'))
+http(handler(desktop)).listen(hostPort, ip, () => {
+  console.log('Host ' + desktop + '/')
+  console.log('Xbox 输入预览 ' + desktop + '/host/')
+  console.log('Xbox Controller ' + phone + '/gamepad/')
+})
+
+http(handler(local))
+  .on('error', (e) => console.warn('Xbox 桌面 Host 本机信令不可用', e.message))
+  .listen(hostPort, '127.0.0.1', () => console.log('Xbox 桌面 Host 信令 ' + local))

@@ -14,21 +14,23 @@
   },
   "packageManager": "npm@10.9.8",
   "scripts": {
-    "build": "npm run build:sdk && npm run build:playground",
+    "build": "npm run build:gamepad && npm run build:playground",
     "build:sdk": "npm run build -w @airpad/sdk",
     "build:playground": "npm run build -w @airpad/playground",
     "dev": "npm run build && npm run dev -w @airpad/signaling",
     "lan": "npm run build && node scripts/lan.mjs",
-    "dev:browser": "npm run build:sdk && node scripts/build-playground.mjs --preview && npm run preview -w @airpad/signaling",
-    "lint": "oxlint --deny-warnings packages/sdk/src apps/playground/src services/signaling/src scripts tests packages/sdk/test services/signaling/test apps/playground/test",
+    "dev:browser": "npm run build && node scripts/build-playground.mjs --preview && npm run preview -w @airpad/signaling",
+    "lint": "oxlint --deny-warnings packages/sdk/src apps/playground/src services/signaling/src scripts tests packages/sdk/test services/signaling/test apps/playground/test packages/gamepad/src packages/gamepad/test packages/virtual-gamepad/src packages/virtual-gamepad/test apps/host/src apps/controller/src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck -w @airpad/sdk",
+    "typecheck": "tsc -b --stopBuildOnErrors",
     "test": "npm run build && npm run test:built",
     "test:built": "node --test",
     "check:worker": "npm run build && npm run check -w @airpad/signaling",
     "pack:sdk": "node scripts/pack.mjs",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check -w @airpad/signaling && npm run pack:sdk"
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check -w @airpad/signaling && npm run pack:sdk",
+    "build:gamepad": "npm run build:sdk && npm run typecheck && node scripts/build-gamepad.mjs",
+    "build:desktop": "npm run build && cargo build --release --locked --manifest-path apps/host/src-tauri/Cargo.toml"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
